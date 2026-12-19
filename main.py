@@ -10,7 +10,7 @@ def tilt(grid, inp):
                 if k == 'O' and r != 0:
                     if grid[r-1][c] != '#' and grid[r-1][c] != 'O':
                         obs_r = []
-                        for m in range(8):
+                        for m in range(10):
                             if grid[m][c] == '#' or grid[m][c] == 'O':
                                 obs_r.append(m)
 
@@ -19,23 +19,26 @@ def tilt(grid, inp):
                             grid[r][c] = '.'
                         elif len(obs_r) == 1:
                             if obs_r[0] < r:
-                                grid[r-m][c] = 'O'
+                                grid[obs_r[0]+1][c] = 'O'
                                 grid[r][c] = '.'
                             elif r < obs_r[0]:
                                 grid[0][c] = 'O'
                                 grid[r][c] = '.'
                         elif len(obs_r) > 1:
-                            for s, d in enumerate(obs_r):
+                            for d, s in enumerate(obs_r):
                                 if d < len(obs_r) - 2:
                                     if s < r < obs_r[d+2]:
                                         grid[s+1][c] =  'O'
                                         grid[r][c] = '.' 
+                                        obs_r.pop(d)
                                     elif r < s:
                                         grid[0][c] = 'O'
                                         grid[r][c] = '.'
+                                        obs_r.pop(d)
                                 elif d == len(obs_r) - 2:
                                     grid[s+1][c] = 'O'
                                     grid[r][c] = '.'
+                                    obs_r.pop(d)
 
                 c += 1
             r += 1
@@ -43,12 +46,12 @@ def tilt(grid, inp):
 
     if inp == 'D':
         grid.reverse()
-        for i in range(8):
+        for i in range(10):
             grid[i].reverse()
             
         grid = tilt(grid, 'U')
         grid.reverse()
-        for i in range(8):
+        for i in range(10):
             grid[i].reverse()
 
     if inp == 'L':
@@ -60,7 +63,7 @@ def tilt(grid, inp):
                 if k == 'O' and c != 0:
                     if grid[r][c-1] != '#' and grid[r][c-1] != 'O':
                         obs_c = []
-                        for m in range(8):
+                        for m in range(10):
                             if grid[r][m] == '#' or grid[r][m] == 'O':
                                 obs_c.append(m)
 
@@ -75,18 +78,21 @@ def tilt(grid, inp):
                                 grid[r][0] = 'O'
                                 grid[r][c] = '.'
                         elif len(obs_c) > 1:
-                            for s, d in enumerate(obs_c):
+                            for d, s in enumerate(obs_c):
                                 if d < len(obs_c) - 2:
                                     if s < c < obs_c[d+2]:
                                         grid[r][s+1] =  'O'
                                         grid[r][c] = '.'
+                                        obs_c.pop(d)
                                     elif c < s:
                                         grid[r][0] = 'O'
                                         grid[r][c] = '.'
+                                        obs_c.pop(d)
                                 
                                 elif d == len(obs_c) - 2:
                                     grid[r][s+1] = 'O'
                                     grid[r][c] = '.'
+                                    obs_c.pop(d)
 
                 c += 1
             r += 1
@@ -95,12 +101,12 @@ def tilt(grid, inp):
     if inp == 'R':
 
         grid.reverse()
-        for i in range(8):
+        for i in range(10):
             grid[i].reverse()
             
         grid = tilt(grid, 'L')
         grid.reverse()
-        for i in range(8):
+        for i in range(10):
             grid[i].reverse()
 
 
@@ -129,6 +135,8 @@ while True:
         if bit2 == 1:
             grid[7 - math.ceil(i//8)][7 - (i % 8)] = 'O'    
 
+    
+
     if q < len(commands):
         print("More commands entered than expected.")
         break
@@ -143,10 +151,19 @@ while True:
     print('\n-------------------------\n')
     print("Final Grid: \n")
 
-    for i in commands:
-        grid = tilt(grid, i)
+    new_grid = [['#'] + row + ['#'] for row in grid]
 
-    for i in grid:
+    width = len(new_grid[0])
+    new_grid.insert(0, ['#'] * width)
+    new_grid.append(['#'] * width)
+
+    for i in commands:
+        new_grid = tilt(new_grid, i)
+
+    new_grid = new_grid[1:-1]
+    new_grid = [row[1:-1] for row in new_grid]
+
+    for i in new_grid:
         r = ''
         for j in i:
             r += f"{j} "
